@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta name="release" content='{"version":"PRIME 1.0-hml.1","date":"18/12/2026","news":"Nova interface PRIME, celebração de meta com som, faróis de LED e opção de manter a tela ativa.","fix":"Edição de teste com dados separados; o app anterior continua intacto.","build":"1893df864d07"}'><meta name="alphilla-hml" content="PRIME 1.0-hml.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#050914">
+  <meta name="description" content="Registre corridas, entregas e despesas, confira o saldo e acompanhe sua meta diária. Funciona offline.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="apple-mobile-web-app-title" content="Alphilla Contador">
+  <meta name="application-name" content="Alphilla Contador">
+  <title>Alphilla Contador PRIME (teste)</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="modulepreload" href="./db.js">
+  <link rel="modulepreload" href="./ui.js">
+  <link rel="modulepreload" href="./access.js">
+  <script type="module" src="./theme.js" blocking="render"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./history.css">
+  <script type="module" src="./app.js"></script>
+<style>#date:after{content:"TESTE";margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--prime-blue);vertical-align:2px}</style></head>
+<body>
+  <main id="home" inert>
+    <header class="brand">
+<svg class="car" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 82" fill="#a3e635">
+<path fill-rule="evenodd" d="M56 4Q33 4 28 7Q24 9 15 29L5 27Q1 27 2 33L10 37Q5 42 5 51L6 73Q6 78 11 78H20Q24 78 24 73V70H88V73Q88 78 92 78H101Q106 78 106 73L107 51Q107 42 102 37L110 33Q111 27 107 27L97 29Q88 9 84 7Q79 4 56 4ZM21 31Q28 14 32 13Q56 10 80 13Q84 14 91 31Q56 28 21 31ZM12 41L30 45L36 53L19 51Q12 50 12 41ZM100 41L82 45L76 53L93 51Q100 50 100 41ZM30 64L38 57H74L82 64Z"/>
+<path class="led" fill="#fff" d="M15 44l14 3 2 3-11-1q-4-1-5-5m82 0-14 3-2 3 11-1q4-1 5-5"/>
+</svg>
+      <div>
+        <h1>Alphilla Contador</h1>
+        <p id="date"></p>
+      </div>
+      <button id="settings" aria-label="Configurações"></button>
+    </header>
+    <nav class="tabs" aria-label="Lançamentos">
+      <button id="income-tab" aria-controls="income" aria-pressed="true">Receitas</button>
+      <button id="expense-tab" aria-controls="expense" aria-pressed="false">Despesas</button>
+    </nav>
+    <section id="income" aria-label="Receitas">
+      <div id="register">
+        <div class="switch">
+          <span>Registrar valores</span>
+          <div role="group" aria-label="Registrar valores">
+            <button data-values="false" aria-pressed="true">Não</button>
+            <button data-values="true" aria-pressed="false">Sim</button>
+          </div>
+        </div>
+        <div id="cards"></div>
+      </div>
+      <form class="panel entry" id="ride" hidden autocomplete="off">
+        <h2>Nova corrida <span class="muted">—</span> <span id="platform"></span></h2>
+        <label>Valor da corrida (R$)
+          <span class="money-field">R$<input id="ride-amount" type="text" inputmode="decimal" placeholder="0,00" required maxlength="16" enterkeyhint="done"></span>
+        </label>
+        <label><span>Gorjeta (R$) <span class="muted">· opcional</span></span>
+          <span class="money-field">R$<input id="ride-tip" type="text" inputmode="decimal" placeholder="0,00" maxlength="16" enterkeyhint="done"></span>
+        </label>
+        <small id="ride-total" class="muted" aria-live="polite"></small>
+        <button class="primary" id="save-ride">Salvar corrida</button>
+        <button class="secondary" id="no-value" type="button">Registrar sem valor</button>
+        <button id="cancel-ride" type="button">Cancelar</button>
+      </form>
+      <article id="goal">
+        <div class="goal-label"><h2 id="goal-label"></h2><span class="goal-done" id="goal-done" aria-label="Meta atingida"></span><span id="rides-today"></span></div>
+        <div class="figure"><strong id="current"></strong> / <span id="target"></span></div>
+        <progress aria-label="Progresso da meta diária" id="bar" max="100" value="0"></progress>
+        <p><span id="percentage"></span> da meta diária</p>
+        <span id="remaining"></span>
+        <small id="warning" hidden>Registros sem valor não contam na meta em reais.</small>
+      </article>
+    </section>
+    <section id="expense" aria-label="Despesas" hidden>
+      <form id="spend" class="panel entry" autocomplete="off">
+        <h2>Registrar despesa</h2>
+        <label>Valor gasto (R$)
+          <span class="money-field">R$<input id="expense-amount" type="text" inputmode="decimal" placeholder="0,00" required maxlength="16" enterkeyhint="next"></span>
+        </label>
+        <div class="pair">
+          <label>Categoria<select id="expense-category"><option value="">Sem categoria</option></select></label>
+          <label>Descrição<input id="description" maxlength="4096" placeholder="Opcional" enterkeyhint="done"></label>
+        </div>
+        <button class="primary" id="save-expense">Salvar despesa</button>
+      </form>
+      <article id="expense-summary">
+        <h2>Total de despesas hoje</h2>
+        <strong id="spent" class="negative"></strong>
+        <span id="expense-count" class="muted"></span>
+      </article>
+    </section>
+    <footer id="summary" aria-label="Resumo financeiro">
+      <button data-report="ride" aria-label="Ver relatório de receitas" aria-describedby="total-income"><span>Receitas ›</span><strong class="positive" id="total-income"></strong></button>
+      <button data-report="expense" aria-label="Ver relatório de despesas" aria-describedby="total-expense"><span>Despesas ›</span><strong class="negative" id="total-expense"></strong></button>
+      <div><span>Saldo</span><strong id="balance"></strong></div>
+    </footer>
+  </main>
+  <aside id="boot-failure" class="panel stack" role="alert">
+    <b>O contador ainda não abriu.</b>
+    <span>Conecte-se à internet para recuperar o aplicativo. Não limpe os dados.</span>
+    <a class="primary" href="./recuperar.html">Recuperar aplicativo</a>
+  </aside>
+  <main id="admin" hidden>
+    <header><button id="back" aria-label="Voltar"></button><h1 id="page-title">Configurações</h1></header>
+    <div id="content"></div>
+  </main>
+  <dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="question">
+    <div class="stack">
+      <h2 id="confirm-title">Confirmar exclusão</h2>
+      <p id="question"></p>
+      <button class="secondary" id="safety-copy" hidden>Exportar backup atual</button>
+      <div class="pair">
+        <button class="secondary" id="confirm-no" autofocus>Cancelar</button>
+        <button class="danger" id="confirm-yes">Excluir</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="pick"><form method="dialog" class="stack">
+    <h2>Deseja excluir uma corrida ou entrega?</h2>
+    <p>Selecione qual registro deseja corrigir ou excluir.</p>
+    <button class="primary" value="pick">Selecionar registro</button><button value="cancel">Cancelar</button>
+  </form></dialog>
+  <div id="celebration" role="status" aria-live="polite" hidden>
+    <div class="celebration-card">
+      <svg class="celebration-art" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDFF9E"/><stop offset=".5" stop-color="#C5FF00"/><stop offset="1" stop-color="#5FAE00"/></linearGradient></defs><path fill="none" stroke="url(#cup)" stroke-width="3.5" stroke-linecap="round" d="M18 13H9v5c0 7 5 12 12 13M46 13h9v5c0 7-5 12-12 13"/><path fill="url(#cup)" d="M17 8h30v14c0 9-6 16-15 16S17 31 17 22z"/><path fill="url(#cup)" d="M28.5 37h7v9h-7z"/><path fill="url(#cup)" d="M21 47h22a4 4 0 0 1 4 4v5H17v-5a4 4 0 0 1 4-4z"/><path fill="#0A1124" opacity=".6" d="m32 13 2.7 5.4 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.4-4.2 6-.9z"/><path fill="#fff" opacity=".85" d="M8 4l1 2.5L11.5 7.5 9 8.5 8 11 7 8.5 4.5 7.5 7 6.5zM56 2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+      <strong id="celebration-title"></strong>
+      <span id="celebration-goal"></span>
+      <span id="celebration-detail"></span>
+      <button type="button" id="celebration-ok" class="primary">Continuar</button>
+      <i class="celebration-timer" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="restore-row" hidden role="status"></div>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Ative o JavaScript para usar o Alphilla Contador.</noscript>
+</body>
+</html>
